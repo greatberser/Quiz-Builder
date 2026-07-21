@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QuestionType {
+  BOOLEAN
+  INPUT
+  CHECKBOX
+}
+
+model Quiz {
+  id        String     @id @default(uuid())
+  title     String
+  createdAt DateTime   @default(now())
+  questions Question[]
+}
+
+model Question {
+  id            String       @id @default(uuid())
+  text          String
+  type          QuestionType
+  // CHECKBOX only: the list of choices offered to the user.
+  options       String[]     @default([])
+  // BOOLEAN -> "true" | "false"; INPUT -> expected text; CHECKBOX -> array of correct options.
+  correctAnswer Json
+  order         Int          @default(0)
+  quizId        String
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
